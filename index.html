@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>업무 매뉴얼</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- 다크모드 깜빡임 방지: CSS 로드 전에 테마를 즉시 적용 -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('manual_theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+
+  <!-- 상단 헤더 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <span class="logo-icon">📋</span>
+        <span class="logo-text">업무 매뉴얼</span>
+      </div>
+      <div class="header-center">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.5"/>
+              <line x1="10.5" y1="10.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="제목, 내용, 카테고리 검색…"
+            autocomplete="off"
+            aria-label="문서 검색"
+          />
+          <button class="search-clear-btn" id="search-clear-btn" aria-label="검색 지우기" style="display:none;">✕</button>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span id="doc-count-badge" class="doc-count-badge"></span>
+
+        <!-- 다크모드 토글 -->
+        <button class="theme-toggle-btn" id="theme-toggle-btn"
+                aria-label="다크 모드로 전환" title="테마 전환">
+          <!-- 라이트 모드일 때: 달 아이콘 -->
+          <svg class="theme-icon theme-icon--moon" width="16" height="16"
+               viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M13.5 10.5A6 6 0 0 1 5.5 2.5a6 6 0 1 0 8 8Z"
+                  stroke="currentColor" stroke-width="1.4"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <!-- 다크 모드일 때: 태양 아이콘 -->
+          <svg class="theme-icon theme-icon--sun" width="16" height="16"
+               viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06"
+                  stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- 최근 본 문서 버튼 -->
+        <div class="recent-wrap" id="recent-wrap">
+          <button class="recent-btn" id="recent-btn" aria-label="최근 본 문서" aria-expanded="false" aria-haspopup="true">
+            <svg class="recent-btn-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M8 4.5V8.5L10.5 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span class="recent-btn-label">최근 열람</span>
+            <span class="recent-btn-badge" id="recent-btn-badge" style="display:none;"></span>
+          </button>
+
+          <!-- 드롭다운 패널 -->
+          <div class="recent-panel" id="recent-panel" role="menu" aria-label="최근 본 문서 목록" style="display:none;">
+            <div class="recent-panel-header">
+              <span class="recent-panel-title">최근 본 문서</span>
+              <button class="recent-clear-btn" id="recent-clear-btn" aria-label="목록 전체 삭제">전체 삭제</button>
+            </div>
+            <ul class="recent-list" id="recent-list" role="list"></ul>
+            <div class="recent-empty" id="recent-empty" style="display:none;">
+              <span class="recent-empty-icon" aria-hidden="true">🕐</span>
+              <span class="recent-empty-text">열람한 문서가 없습니다.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 관리자 버튼 -->
+        <button class="adm-open-btn" id="adm-open-btn" aria-label="관리자 패널 열기" title="관리자">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+            <circle cx="7.5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.35"/>
+            <path d="M2 13c0-3.04 2.46-5.5 5.5-5.5S13 9.96 13 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            <circle cx="12" cy="3.5" r="1.5" fill="currentColor"/>
+          </svg>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- 좌측 사이드바 -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+
+        <!-- 즐겨찾기 섹션 -->
+        <div class="sidebar-section" id="fav-section" style="display:none;">
+          <p class="sidebar-section-label">즐겨찾기</p>
+          <ul id="fav-list" class="doc-list fav-list" role="list"></ul>
+        </div>
+
+        <div class="sidebar-section">
+          <p class="sidebar-section-label">카테고리</p>
+          <nav id="category-nav" class="category-nav" aria-label="카테고리 목록"></nav>
+        </div>
+
+        <div class="sidebar-section" id="doc-list-section" style="display:none;">
+          <p class="sidebar-section-label" id="doc-list-label">문서 목록</p>
+          <ul id="doc-list" class="doc-list" role="list"></ul>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 모바일 오버레이 -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- 중앙 콘텐츠 -->
+    <main class="content" id="main-content">
+
+      <!-- 모바일 사이드바 토글 -->
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="메뉴 열기">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+
+      <!-- 빵 부스러기 -->
+      <nav class="breadcrumb" id="breadcrumb" aria-label="현재 위치" style="display:none;">
+        <span class="breadcrumb-home">홈</span>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-category" id="breadcrumb-category"></span>
+        <span class="breadcrumb-sep" id="breadcrumb-sep2" style="display:none;">›</span>
+        <span class="breadcrumb-title" id="breadcrumb-title" style="display:none;"></span>
+      </nav>
+
+      <!-- 초기 환영 화면 -->
+      <div class="welcome-view" id="welcome-view">
+        <div class="welcome-icon">📖</div>
+        <h1 class="welcome-title">업무 매뉴얼</h1>
+        <p class="welcome-desc">좌측 카테고리를 선택하여 문서를 열람하세요.</p>
+        <div class="welcome-stats" id="welcome-stats"></div>
+      </div>
+
+      <!-- 카테고리 문서 목록 (중앙에 표시) -->
+      <div class="category-view" id="category-view" style="display:none;">
+        <div class="category-view-header">
+          <h1 class="category-view-title" id="category-view-title"></h1>
+          <p class="category-view-count" id="category-view-count"></p>
+        </div>
+        <ul class="category-doc-grid" id="category-doc-grid"></ul>
+      </div>
+
+      <!-- 검색 결과 뷰 -->
+      <div class="search-view" id="search-view" style="display:none;">
+        <div class="search-view-header">
+          <h1 class="search-view-title">
+            <span class="search-view-query" id="search-view-query"></span>
+            <span class="search-view-label"> 검색 결과</span>
+          </h1>
+          <p class="search-view-count" id="search-view-count"></p>
+        </div>
+        <ul class="search-result-list" id="search-result-list"></ul>
+
+        <!-- 결과 없음 -->
+        <div class="search-empty" id="search-empty" style="display:none;">
+          <div class="search-empty-icon">🔍</div>
+          <p class="search-empty-title" id="search-empty-title"></p>
+          <p class="search-empty-desc">다른 검색어를 입력하거나 카테고리를 선택해 보세요.</p>
+        </div>
+      </div>
+
+      <!-- 문서 뷰어 -->
+      <article class="doc-view" id="doc-view" style="display:none;">
+        <header class="doc-header">
+          <div class="doc-category-tag" id="doc-category-tag"></div>
+          <div class="doc-title-row">
+            <h1 class="doc-title" id="doc-title"></h1>
+            <button class="fav-star-btn" id="fav-star-btn"
+                    aria-label="즐겨찾기에 추가" title="즐겨찾기">
+              <svg class="fav-star-icon" width="20" height="20" viewBox="0 0 20 20"
+                   fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M10 2L12.39 7.26L18 8.27L14 12.14L14.76 18L10 15.27L5.24 18L6 12.14L2 8.27L7.61 7.26L10 2Z"
+                      stroke="currentColor" stroke-width="1.5"
+                      stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="doc-meta">
+            <span class="doc-id-label" id="doc-id-label"></span>
+            <button class="share-btn" id="share-btn" aria-label="문서 링크 복사" title="링크 복사">
+              <svg class="share-btn-icon" width="14" height="14" viewBox="0 0 14 14"
+                   fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M9 1H13V5" stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5.5 8.5L13 1" stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round"/>
+                <path d="M6 3H2C1.45 3 1 3.45 1 4V12C1 12.55 1.45 13 2 13H10C10.55 13 11 12.55 11 12V8"
+                      stroke="currentColor" stroke-width="1.4"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="share-btn-label">링크 복사</span>
+              <!-- 복사 완료 토스트 -->
+              <span class="share-toast" id="share-toast" aria-live="polite">✓ 복사됨</span>
+            </button>
+          </div>
+        </header>
+        <div class="doc-content" id="doc-content"></div>
+
+        <!-- 첨부파일 -->
+        <div class="doc-attachments" id="doc-attachments" style="display:none;">
+          <div class="doc-attachments-header">
+            <span class="doc-attachments-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12.5 6.5L6.5 12.5C5.12 13.88 2.88 13.88 1.5 12.5C0.12 11.12 0.12 8.88 1.5 7.5L7.5 1.5C8.33 0.67 9.67 0.67 10.5 1.5C11.33 2.33 11.33 3.67 10.5 4.5L4.5 10.5C4.09 10.91 3.41 10.91 3 10.5C2.59 10.09 2.59 9.41 3 9L8.5 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="doc-attachments-label">첨부파일</span>
+            <span class="doc-attachments-count" id="doc-attachments-count"></span>
+          </div>
+          <ul class="doc-attachments-list" id="doc-attachments-list"></ul>
+        </div>
+      </article>
+
+    </main>
+  </div>
+
+  <!-- =============================================
+       관리자 패널 (우측 슬라이드)
+       ============================================= -->
+
+  <!-- 오버레이 -->
+  <div class="adm-overlay" id="adm-overlay"></div>
+
+  <!-- 비밀번호 모달 -->
+  <div class="adm-pw-modal" id="adm-pw-modal" style="display:none;" role="dialog" aria-modal="true" aria-label="관리자 로그인">
+    <div class="adm-pw-box">
+      <div class="adm-pw-icon">🔐</div>
+      <p class="adm-pw-title">관리자 인증</p>
+      <p class="adm-pw-sub">관리자 비밀번호를 입력하세요.</p>
+      <input type="password" id="adm-pw-input" class="adm-pw-input" placeholder="비밀번호" autocomplete="off" />
+      <p class="adm-pw-error" id="adm-pw-error">비밀번호가 올바르지 않습니다.</p>
+      <div class="adm-pw-actions">
+        <button class="adm-btn adm-btn-ghost" id="adm-pw-cancel">취소</button>
+        <button class="adm-btn adm-btn-primary" id="adm-pw-confirm">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 슬라이드 패널 -->
+  <aside class="adm-panel" id="adm-panel" aria-label="관리자 패널">
+
+    <!-- 패널 헤더 -->
+    <div class="adm-panel-header">
+      <div class="adm-panel-title-row">
+        <span class="adm-panel-badge">ADMIN</span>
+        <span class="adm-panel-title">관리자 패널</span>
+      </div>
+      <button class="adm-panel-close" id="adm-panel-close" aria-label="패널 닫기">✕</button>
+    </div>
+
+    <!-- 탭 -->
+    <div class="adm-tabs" role="tablist">
+      <button class="adm-tab active" data-tab="docs" role="tab">문서 관리</button>
+      <button class="adm-tab" data-tab="cats"  role="tab">카테고리</button>
+      <button class="adm-tab" data-tab="io"    role="tab">내보내기/가져오기</button>
+    </div>
+
+    <!-- ── 탭: 문서 관리 ── -->
+    <div class="adm-tab-panel" id="adm-tab-docs">
+
+      <div class="adm-section-bar">
+        <span class="adm-section-label">문서 목록</span>
+        <button class="adm-btn adm-btn-primary adm-btn-sm" id="adm-doc-new-btn">+ 새 문서</button>
+      </div>
+
+      <!-- 필터 -->
+      <div class="adm-filter-row">
+        <select class="adm-select" id="adm-filter-cat">
+          <option value="">전체 카테고리</option>
+        </select>
+      </div>
+
+      <ul class="adm-doc-list" id="adm-doc-list"></ul>
+    </div>
+
+    <!-- ── 탭: 카테고리 관리 ── -->
+    <div class="adm-tab-panel" id="adm-tab-cats" style="display:none;">
+
+      <div class="adm-section-bar">
+        <span class="adm-section-label">카테고리 목록</span>
+      </div>
+      <ul class="adm-cat-list" id="adm-cat-list"></ul>
+
+      <div class="adm-card" style="margin-top:14px;">
+        <p class="adm-card-title">새 카테고리 추가</p>
+        <div class="adm-input-row">
+          <input type="text" class="adm-input" id="adm-cat-new-input" placeholder="카테고리 이름" />
+          <button class="adm-btn adm-btn-primary adm-btn-sm" id="adm-cat-add-btn">추가</button>
+        </div>
+      </div>
+
+      <div class="adm-card" style="margin-top:10px;">
+        <p class="adm-card-title">카테고리 이름 변경</p>
+        <select class="adm-select" id="adm-cat-rename-sel" style="margin-bottom:8px;"></select>
+        <div class="adm-input-row">
+          <input type="text" class="adm-input" id="adm-cat-rename-input" placeholder="새 이름" />
+          <button class="adm-btn adm-btn-warn adm-btn-sm" id="adm-cat-rename-btn">변경</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 탭: 내보내기 / 가져오기 ── -->
+    <div class="adm-tab-panel" id="adm-tab-io" style="display:none;">
+
+      <div class="adm-card">
+        <p class="adm-card-title">📥 DATA 내보내기</p>
+        <p class="adm-card-desc">현재 메모리의 DATA를 <code>data-export.js</code> 파일로 다운로드합니다. 파일을 <code>app.js</code> 내 <code>const DATA</code> 부분에 붙여넣으면 영구 반영됩니다.</p>
+        <button class="adm-btn adm-btn-success" id="adm-export-btn" style="margin-top:10px;width:100%;">
+          data-export.js 다운로드
+        </button>
+      </div>
+
+      <div class="adm-card" style="margin-top:12px;">
+        <p class="adm-card-title">📤 JSON 가져오기</p>
+        <p class="adm-card-desc">JSON 배열을 붙여넣으면 현재 DATA를 교체합니다. (새로고침 전까지만 유지)</p>
+        <textarea class="adm-textarea" id="adm-import-input" placeholder='[{"id":1,"category":"...","title":"...","content":"...","attachments":[]}]'></textarea>
+        <button class="adm-btn adm-btn-warn" id="adm-import-btn" style="margin-top:8px;width:100%;">가져오기 (DATA 교체)</button>
+      </div>
+
+      <div class="adm-card" style="margin-top:12px;">
+        <p class="adm-card-title">⚠️ 비밀번호 변경</p>
+        <div class="adm-input-row">
+          <input type="password" class="adm-input" id="adm-new-pw-input" placeholder="새 비밀번호" autocomplete="new-password"/>
+          <button class="adm-btn adm-btn-ghost adm-btn-sm" id="adm-pw-change-btn">변경</button>
+        </div>
+        <p class="adm-card-desc" style="margin-top:6px;">변경 후 새로고침해도 localStorage에 유지됩니다.</p>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- 문서 편집 모달 -->
+  <div class="adm-edit-modal" id="adm-edit-modal" style="display:none;" role="dialog" aria-modal="true">
+    <div class="adm-edit-box">
+
+      <div class="adm-edit-header">
+        <p class="adm-edit-title" id="adm-edit-modal-title">새 문서 작성</p>
+        <button class="adm-panel-close" id="adm-edit-close">✕</button>
+      </div>
+
+      <div class="adm-edit-body">
+        <input type="hidden" id="adm-edit-id" />
+
+        <div class="adm-form-row adm-form-row-2">
+          <div>
+            <label class="adm-label">카테고리 선택</label>
+            <select class="adm-select" id="adm-edit-cat-sel"></select>
+          </div>
+          <div>
+            <label class="adm-label">신규 카테고리</label>
+            <input type="text" class="adm-input" id="adm-edit-cat-new" placeholder="직접 입력" />
+          </div>
+        </div>
+
+        <div class="adm-form-row">
+          <label class="adm-label">제목 <span class="adm-required">*</span></label>
+          <input type="text" class="adm-input" id="adm-edit-title" placeholder="문서 제목" />
+        </div>
+
+        <div class="adm-form-row">
+          <label class="adm-label">태그 <span class="adm-hint">(쉼표로 구분)</span></label>
+          <input type="text" class="adm-input" id="adm-edit-tags" placeholder="예: 양식, 규정, 필수" />
+        </div>
+
+        <div class="adm-form-row">
+          <label class="adm-label">본문 (HTML) <span class="adm-required">*</span></label>
+          <textarea class="adm-textarea adm-textarea-lg" id="adm-edit-content"
+            placeholder="<h3>소제목</h3>&#10;<p>내용을 입력하세요.</p>&#10;<ul><li>항목</li></ul>"></textarea>
+        </div>
+
+        <div class="adm-form-row">
+          <label class="adm-label">첨부파일</label>
+          <div id="adm-edit-attach-list"></div>
+          <button class="adm-btn adm-btn-ghost adm-btn-sm" id="adm-edit-attach-add" style="margin-top:6px;">
+            + 첨부파일 추가
+          </button>
+        </div>
+      </div>
+
+      <div class="adm-edit-footer">
+        <button class="adm-btn adm-btn-ghost" id="adm-edit-cancel">취소</button>
+        <button class="adm-btn adm-btn-primary" id="adm-edit-save">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삭제 확인 모달 -->
+  <div class="adm-confirm-modal" id="adm-confirm-modal" style="display:none;" role="dialog" aria-modal="true">
+    <div class="adm-confirm-box">
+      <p class="adm-confirm-title" id="adm-confirm-title">삭제 확인</p>
+      <p class="adm-confirm-body" id="adm-confirm-body"></p>
+      <div class="adm-pw-actions">
+        <button class="adm-btn adm-btn-ghost" id="adm-confirm-cancel">취소</button>
+        <button class="adm-btn adm-btn-danger" id="adm-confirm-ok">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 -->
+  <div id="adm-toast-wrap"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
